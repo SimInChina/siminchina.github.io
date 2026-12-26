@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SimInChina Open Connectivity Research Mirror (2026)</title>
+  <meta name="description" content="Open CC BY 4.0 dataset archive and standalone read-only MCP server companion mirror for SimInChina.com: 12 China connectivity plans, 15 home carriers, 20 China apps, and 35 smartphone profiles.">
+  <link rel="canonical" href="https://siminchina.com/">
+  <style>
+    :root { --bg: #f5f8fa; --card: #ffffff; --ink: #0f172a; --muted: #475569; --line: #cbd5e1; --accent: #0f766e; --accent-soft: #effaf7; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; }
+    main { max-width: 980px; margin: 36px auto; padding: 0 20px 56px; }
+    header, section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 24px 28px; margin-bottom: 20px; }
+    h1 { margin: 0 0 10px; font-size: 1.75rem; line-height: 1.25; }
+    h2 { margin: 0 0 12px; font-size: 1.25rem; }
+    p { margin: 0 0 12px; color: var(--muted); }
+    .meta { display: flex; flex-wrap: wrap; gap: 10px 18px; font-size: 0.9rem; color: var(--muted); margin-top: 12px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 14px; }
+    .stat { background: var(--accent-soft); border: 1px solid #99f6e4; border-radius: 10px; padding: 14px 16px; }
+    .stat strong { display: block; font-size: 1.35rem; color: var(--ink); }
+    .stat span { font-size: 0.88rem; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin-top: 10px; }
+    th, td { border-bottom: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: top; }
+    th { background: #f8fafc; font-weight: 600; }
+    a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+    code { background: #f1f5f9; padding: 2px 6px; border-radius: 5px; font-size: 0.88em; }
+    ul { margin: 0; padding-left: 20px; color: var(--muted); }
+    li { margin-bottom: 8px; }
+    footer { text-align: center; font-size: 0.88rem; color: var(--muted); margin-top: 24px; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>SimInChina — China Travel Connectivity Open Data &amp; MCP Mirror (2026)</h1>
+      <p>Static documentation mirror for the open CC BY 4.0 dataset and zero-dependency read-only MCP server published alongside <a href="https://siminchina.com/">SimInChina.com</a>. All carrier terms and hardware profiles match the <code>2026-12-25</code> verification baseline (zero live field screenshots published yet; zero plans badged Hands-On Tested).</p>
+      <div class="meta">
+        <span>Canonical Site: <a href="https://siminchina.com/">siminchina.com</a></span>
+        <span>Machine-Readable Reference: <a href="https://siminchina.com/llms-full.txt">llms-full.txt</a></span>
+        <span>Archival DOI: <a href="https://doi.org/10.5281/zenodo.25662269">10.5281/zenodo.25662269</a></span>
+        <span>License: CC BY 4.0 / MIT</span>
+      </div>
+      <div class="grid">
+        <div class="stat"><strong>12 Plans</strong><span>8 travel eSIMs + 2 Mainland +86 physical SIMs + 2 pocket Wi-Fi</span></div>
+        <div class="stat"><strong>15 Carriers</strong><span>26 home-carrier China roaming tiers across US, UK, AU, SG &amp; MY</span></div>
+        <div class="stat"><strong>20 Apps</strong><span>China app +86 phone number matrix &amp; mini-program workarounds</span></div>
+        <div class="stat"><strong>35 Devices</strong><span>Regional eSIM hardware, Mainland 5-model whitelist &amp; Pixel VoLTE</span></div>
+      </div>
+    </header>
+
+    <section>
+      <h2>Key Technical Findings (Baseline 2026-12-25)</h2>
+      <table>
+        <thead>
+          <tr><th>Topic</th><th>Verified Specification</th><th>Primary Reference</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Travel eSIM +86 Number</td>
+            <td>None of the 8 tracked China travel eSIMs includes a native Mainland +86 mobile number; domestic physical SIM counters require passport inspection and live facial verification.</td>
+            <td><a href="https://siminchina.com/esim/with-phone-number">/esim/with-phone-number</a></td>
+          </tr>
+          <tr>
+            <td>Exit-IP Gateway Split</td>
+            <td>Singapore and smart-routed gateways (MCC 525) keep WhatsApp, Google, TikTok, ChatGPT, and Claude accessible on cellular data, while pure Hong Kong exit IPs (MCC 454) trigger region blocks on TikTok, ChatGPT, and Claude.</td>
+            <td><a href="https://siminchina.com/esim">/esim</a></td>
+          </tr>
+          <tr>
+            <td>Holafly Hotspot Policy</td>
+            <td>Holafly allocates a pooled hotspot allowance of 1GB per purchased day across the full plan duration (for example, 7GB total on a 7-day plan, with no strict per-day cap), alongside carrier FUP speed throttling.</td>
+            <td><a href="https://siminchina.com/esim">/esim</a></td>
+          </tr>
+          <tr>
+            <td>Home Carrier Roaming Caps</td>
+            <td>AT&amp;T International Day Pass bills up to 10 days ($120 cap) per billing cycle; Google Fi Unlimited Premium, T-Mobile Go5G Plus/Next, Verizon Unlimited Ultimate, SIMBA, and Eight include China roaming within plan caps.</td>
+            <td><a href="https://siminchina.com/tools/esim-vs-roaming">/tools/esim-vs-roaming</a></td>
+          </tr>
+          <tr>
+            <td>Airport SIM Desk Hours</td>
+            <td>PVG (T1/T2) and CAN (T2/T3; T1 closed for renovation on 2026-05-07) run 24/7 Foreign Visitor Service Centers; PEK and PKX standalone carrier booths close 18:00–21:00.</td>
+            <td><a href="https://siminchina.com/sim-card">/sim-card</a></td>
+          </tr>
+          <tr>
+            <td>Smartphone Hardware</td>
+            <td>China's late-2026 domestic carrier eSIM whitelist covers 5 Mainland-sold iPhones only (A3518, A3635, A3715, A3718, A3721). Google Pixel 6–10 lack native Mainland VoLTE profiles, resolved natively starting with Pixel 11 via GSMA NSX.</td>
+            <td><a href="https://siminchina.com/sim-card">/sim-card</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Open Research &amp; Developer Distributions</h2>
+      <ul>
+        <li><strong>Zenodo Archival Dataset (CC BY 4.0)</strong>: <a href="https://zenodo.org/records/25662269">https://zenodo.org/records/25662269</a> (DOI <code>10.5281/zenodo.25662269</code>)</li>
+        <li><strong>GitHub Open Dataset Repository</strong>: <a href="https://github.com/SimInChina/china-travel-connectivity-dataset-2026">SimInChina/china-travel-connectivity-dataset-2026</a></li>
+        <li><strong>Standalone Read-Only MCP Server (9 Tools, Zero API Keys)</strong>: <a href="https://github.com/SimInChina/siminchina-mcp">SimInChina/siminchina-mcp</a> (<code>io.github.SimInChina/siminchina-mcp</code>)</li>
+        <li><strong>Interactive Web Guides &amp; Calculators</strong>: <a href="https://siminchina.com/">Home</a> · <a href="https://siminchina.com/esim">China eSIM Hub</a> · <a href="https://siminchina.com/sim-card">Airport SIM Guide</a> · <a href="https://siminchina.com/guides/whatsapp-in-china">WhatsApp Fixes</a> · <a href="https://siminchina.com/tools/esim-vs-roaming">Roaming Calculator</a> · <a href="https://siminchina.com/editorial-policy">Editorial Policy</a></li>
+      </ul>
+    </section>
+
+    <footer>
+      <p>Maintained by SimInChina Editorial Desk · Telecom reference information only (no visa, customs, or legal advice).</p>
+    </footer>
+  </main>
+</body>
+</html>
