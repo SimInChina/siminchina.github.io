@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Modeling China Travel eSIM Routing, Roaming Caps, and +86 App Rules (2026) — SimInChina</title>
+  <meta name="description" content="Schema decisions, exit-IP routing edge cases, and carrier billing caps from building SimInChina's open 4-table China travel connectivity dataset (12 plans, 15 carriers, 20 apps, 35 phones).">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://siminchina.com/esim">
+  <style>
+    :root { --bg: #f5f8fa; --card: #ffffff; --ink: #0f172a; --muted: #475569; --line: #cbd5e1; --accent: #0f766e; --accent-soft: #effaf7; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.68; }
+    main { max-width: 880px; margin: 36px auto; padding: 0 20px 64px; }
+    article { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 30px 34px; }
+    h1 { margin: 0 0 12px; font-size: 1.8rem; line-height: 1.25; }
+    h2 { margin: 28px 0 10px; font-size: 1.28rem; border-top: 1px solid var(--line); padding-top: 20px; }
+    p { margin: 0 0 14px; color: #1e293b; }
+    .meta { font-size: 0.9rem; color: var(--muted); margin-bottom: 20px; display: flex; flex-wrap: wrap; gap: 8px 18px; }
+    pre { background: #0f172a; color: #e2e8f0; padding: 14px 16px; border-radius: 8px; overflow-x: auto; font-size: 0.88rem; }
+    code { background: #f1f5f9; padding: 2px 6px; border-radius: 5px; font-size: 0.88em; }
+    pre code { background: transparent; padding: 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: 16px 0; }
+    th, td { border-bottom: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: top; }
+    th { background: #f8fafc; font-weight: 600; }
+    a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+    ul { margin: 0 0 16px; padding-left: 22px; }
+    li { margin-bottom: 8px; }
+    footer { text-align: center; font-size: 0.88rem; color: var(--muted); margin-top: 24px; }
+  </style>
+</head>
+<body>
+  <main>
+    <article>
+      <p><a href="./">&larr; Back to SimInChina Open Data &amp; MCP Mirror</a></p>
+      <h1>Modeling China Travel eSIM Routing, Roaming Caps, and +86 App Rules as a Structured Dataset</h1>
+      <div class="meta">
+        <span>Published: 2026-12-29</span>
+        <span>Canonical Reference: <a href="https://siminchina.com/esim">https://siminchina.com/esim</a></span>
+        <span>Archival DOI: <a href="https://doi.org/10.5281/zenodo.25662269">10.5281/zenodo.25662269</a></span>
+        <span>Kaggle Dataset: <a href="https://www.kaggle.com/datasets/sotomicheal/china-travel-connectivity-dataset-2026">sotomicheal/china-travel-connectivity-dataset-2026</a></span>
+      </div>
+
+      <p>Most China eSIM roundups flatten four unrelated technical problems into a single top-ten blog table. When we built the comparison engine and calculators behind <a href="https://siminchina.com/esim">SimInChina</a>, that flat layout broke immediately. Exit-IP geolocation, hotspot fair-usage caps, domestic carrier VoLTE support, and <code>+86</code> SMS gates fail independently; mixing them into one prose review leaves travelers with broken assumptions and stale numbers.</p>
+
+      <p>Instead of storing comparison copy inside JSX templates, we split the domain into four normalized JSON tables verified against December 2026 published terms and traveler reports: 12 connectivity plans (eight travel eSIMs alongside two physical-SIM benchmarks and two pocket Wi-Fi controls), 15 home-carrier roaming profiles covering 26 plan tiers across five countries, 20 China app <code>+86</code> matrices, and 35 smartphone hardware profiles across eight brands.</p>
+
+      <p>Here are the four schema decisions that prevented the worst factual drift, plus two billing bugs we caught only after modeling the rules as data.</p>
+
+      <h2>Separating SIM home MCC from public exit IP</h2>
+      <p>A common mistake in telecom comparison sites is treating a SIM card's Home Mobile Country Code (MCC) as proof of where outbound traffic exits the network. It is not. Home MCC (<code>454</code> for Hong Kong, <code>525</code> for Singapore, <code>460</code> for Mainland China) identifies the issuing mobile network carrier. Actual public exit-IP geolocation depends on wholesale roaming agreements and gateway steering, which can shift between supplier batches.</p>
+
+      <p>To avoid overpromising SLA-level app access, every plan record separates <code>exitIpCountry</code> and <code>simMccCode</code> from <code>evidenceTier</code>:</p>
+
+      <pre><code>{
+  "id": "jetpac-china",
+  "category": "esim",
+  "exitIpCountry": "SG",
+  "simMccCode": "525",
+  "accessMatrix": {
+    "google": true,
+    "whatsapp": true,
+    "tiktok": true,
+    "chatgpt": true,
+    "claude": true
+  },
+  "evidenceTier": "traveler-reports",
+  "verifiedAt": "2026-12-25",
+  "testEvidence": null
+}</code></pre>
+
+      <p>Why keep <code>testEvidence: null</code> explicit? Because SimInChina currently holds zero published live field screenshots. Whenever <code>evidenceTier</code> is <code>traveler-reports</code>, downstream tables and our machine-readable <a href="https://siminchina.com/llms-full.txt">https://siminchina.com/llms-full.txt</a> reference render conditional labels rather than claiming guaranteed live uptime.</p>
+
+      <p>Across the eight China travel eSIMs on <a href="https://siminchina.com/esim">https://siminchina.com/esim</a>, four route through Hong Kong exits (<code>MCC 454</code>: Trip.com HK Exit, Holafly, Nomad, and the unaffiliated 3HK DIY benchmark), three use smart or virtual routing (<code>SG+HK-Smart</code>: Trip.com SG Smart, Airalo Chinacom, Saily), and one routes cleanly through Singapore (<code>MCC 525</code>: Jetpac). Hong Kong exits keep ping low to mainland apps like Alipay and DiDi, yet pure Hong Kong IP ranges routinely trigger region blocks on TikTok and AI assistants (ChatGPT and Claude). Keeping those two attributes decoupled lets filters separate regional latency from AI-app reachability without contradicting themselves.</p>
+
+      <h2>Catching pooled hotspot and billing-cycle edge cases</h2>
+      <p>Free-text footnotes hide arithmetic bugs. Moving hotspot rules and carrier roaming caps into structured fields exposed two inaccuracies in early copy that had to be patched in code and data simultaneously.</p>
+
+      <p>First, Holafly's China unlimited eSIM does not enforce a rigid 500MB or 1GB daily reset cap on hotspot tethering. It allocates a pooled hotspot allowance equal to 1GB per purchased day across the entire plan window—7GB total on a seven-day plan or 10GB total on a 10-day plan. Storing <code>dailyLimitMb: 1000</code> misrepresented how tethering behaves when a traveler burns 3GB on day two and 0GB on day three. Changing <code>dailyLimitMb</code> to <code>null</code> and spelling out the pooled rule inside <code>fupThrottleSpec</code> aligned both the UI cards and the JSON export.</p>
+
+      <p>Second, modeling home-carrier roaming break-even math for <a href="https://siminchina.com/tools/esim-vs-roaming">https://siminchina.com/tools/esim-vs-roaming</a> surfaced a calendar trap on AT&amp;T's International Day Pass. AT&amp;T charges $12 per 24-hour session and caps billing at 10 chargeable days ($120) per billing cycle. A naive <code>Math.min(days * 12, 120)</code> formula underestimates costs by up to 100% whenever a 14-day trip crosses the monthly statement close date, where charges can reach $240 across two cycles. Adding an explicit <code>cycleCapUsd</code> field forced UI and API outputs to attach a billing-cycle caveat whenever a carrier imposes a per-cycle ceiling rather than a per-trip ceiling.</p>
+
+      <table>
+        <thead>
+          <tr><th>Carrier &amp; tier</th><th>Daily / pack rate</th><th>Included China high-speed data</th><th>Break-even vs. travel eSIM</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>AT&amp;T International Day Pass</td><td>$12 USD / day ($120/cycle cap)</td><td>Domestic pool</td><td>Day 1</td></tr>
+          <tr><td>Verizon TravelPass</td><td>$12 USD / day</td><td>5GB/day high-speed</td><td>Day 1</td></tr>
+          <tr><td>T-Mobile Experience More / Go5G Plus</td><td>$0 (included)</td><td>5GB, then 256kbps</td><td>Free within cap</td></tr>
+          <tr><td>Optus Choice Plus (AU)</td><td>AUD $5 / day (~$3.25 USD)</td><td>5GB/day</td><td>Day 3</td></tr>
+          <tr><td>Singtel ReadyRoam Asia (SG)</td><td>SGD $18 / 30 days (~$13.95 USD)</td><td>6GB / 30 days</td><td>Day 30</td></tr>
+        </tbody>
+      </table>
+
+      <p>For travelers on T-Mobile's 5GB/15GB tiers, Verizon Unlimited Ultimate (15GB), or Singapore's SIMBA and Eight Telecom APAC plans, buying a third-party travel eSIM on a short trip wastes money. Modeling <code>breakEvenDaysVsEsim</code> as a union (<code>number | "free-within-cap" | "never-use-roaming"</code>) keeps the calculator honest instead of pushing an affiliate link on every query.</p>
+
+      <h2>Modeling +86 app friction instead of binary yes/no advice</h2>
+      <p>Travelers often ask whether they can buy a China eSIM with a <code>+86</code> mobile number. None of the eight China travel eSIMs in our dataset includes a native mainland <code>+86</code> line; voice-capable options issue foreign numbers such as <code>+852</code> (3HK DIY, which requires Hong Kong OFCA Chapter 106AI eKYC because it provides local Hong Kong service, unlike mainland-only roaming eSIMs). Domestic carrier physical <code>+86</code> SIMs at airport counters (documented at <a href="https://siminchina.com/sim-card">https://siminchina.com/sim-card</a>, reflecting Guangzhou CAN Terminal 1's permanent closure on May 7, 2026) require passport registration under MIIT Order No. 25 and in-person counter portrait checks under 2019 MIIT rules.</p>
+
+      <p>Still, telling every visitor to queue at an airport SIM counter ignores how Chinese super-apps operate in 2026. When we audited 20 everyday apps for <a href="https://siminchina.com/esim/with-phone-number">https://siminchina.com/esim/with-phone-number</a>, the breakdown looked like this:</p>
+
+      <ul>
+        <li><strong>Four apps need no <code>+86</code> number at all</strong> (<code>not-needed</code>): Alipay and WeChat/WeChat Pay handle payments on foreign numbers; Apple Maps covers navigation; Trip.com covers rail and hotel bookings.</li>
+        <li><strong>Eleven services work through English mini-programs or email/passport portals</strong> (<code>optional-workaround</code>): DiDi Travel inside Alipay/WeChat, Amap Global, Railway 12306 email/passport onboarding, official Palace Museum and National Museum English ticket portals, blue HelloBike rentals inside Alipay, Energy Monster power banks, Taobao, Xiaohongshu (RedNote), Baidu Maps, Taobao Instant Commerce (which absorbed Ele.me in December 2025), and most QR restaurant menus.</li>
+        <li><strong>Two services strongly favor a local number</strong> (<code>strongly-recommended</code>): Meituan delivery (mainly so riders can call on arrival) and Dianping remote restaurant queuing.</li>
+        <li><strong>Three categories remain hard-blocked without <code>+86</code></strong> (<code>hard-required</code>): captive portals on airport/rail/cafe public Wi-Fi; Mainland Douyin accounts; public hospital WeChat registration plus Xianyu.</li>
+      </ul>
+
+      <h2>Tracking hardware exceptions across 35 phone profiles</h2>
+      <p>The fourth table grew out of hardware regressions that software checklists miss. Across 35 profiles spanning eight handset makers (Apple: 14, Google: 7, Samsung: 5, Xiaomi: 3, OnePlus: 2, Huawei: 2, OPPO: 1, Motorola: 1), two physical constraints dominate support questions.</p>
+
+      <p><strong>Mainland carrier eSIM whitelists exclude overseas eSIM-only phones.</strong> Domestic carrier eSIM provisioning in Mainland China covers only five Mainland-sold <code>CH/A</code> Apple models: iPhone Air (<code>A3518</code>), iPhone 17e (<code>A3635</code>), iPhone 18 Pro (<code>A3715</code>), iPhone 18 Pro Max (<code>A3718</code>), and iPhone Duo (<code>A3721</code>). Overseas eSIM-only iPhones from the US, Canada, Japan, Mexico, and Gulf markets still work fine with overseas travel eSIMs (assuming carrier-free status), yet they have zero physical SIM tray for an airport <code>+86</code> card.</p>
+
+      <p><strong>Legacy Google Pixel VoLTE gaps persist until Pixel 11.</strong> Pixel 6 through Pixel 10 models carry <code>chinaVolteStatus: "limited-no-ims"</code> on domestic mainland SIMs, creating unreliable local voice/SMS even when a physical tray exists; native China VoLTE arrives on Pixel 11 models.</p>
+
+      <h2>Keeping web UI, llms-full.txt, and open datasets in sync</h2>
+      <p>Once the four JSON files become the single source of truth, shipping secondary distribution surfaces stops being a copy-paste chore. From the same four files, we generate the Next.js comparison pages on <a href="https://siminchina.com/">SimInChina</a>, the plain-text <code>llms-full.txt</code> index for AI crawlers, a 93-row CC-BY-4.0 archival dataset on Zenodo (<a href="https://doi.org/10.5281/zenodo.25662269">DOI 10.5281/zenodo.25662269</a>), its public mirror on Kaggle (<a href="https://www.kaggle.com/datasets/sotomicheal/china-travel-connectivity-dataset-2026">sotomicheal/china-travel-connectivity-dataset-2026</a>), and a zero-dependency read-only stdio MCP server (<a href="https://github.com/SimInChina/siminchina-mcp">SimInChina/siminchina-mcp</a>, nine deterministic tools).</p>
+
+      <p>Questions or corrections on carrier tariffs and exit-IP behavior are always welcome at <code>admin@siminchina.com</code>.</p>
+    </article>
+
+    <footer>
+      SimInChina Editorial Desk · <a href="https://siminchina.com/">https://siminchina.com/</a> · Contact: <code>admin@siminchina.com</code>
+    </footer>
+  </main>
+</body>
+</html>
